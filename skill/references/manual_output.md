@@ -76,9 +76,9 @@ Do not recommend unsafe long room-temperature holding for meat, seafood, dairy, 
 
 ### 4. Final Cooking Plan
 
-Use a timed sequence table:
+Use one timed execution table. Heat control belongs in this table; do not add a separate heat-control table.
 
-| Clock | Action | Pan/Tool | Heat | Cue To Move On |
+| Clock | Action | Pan/Tool | Heat | Cue / Correction |
 |---|---|---|---|---|
 
 Rules:
@@ -87,26 +87,12 @@ Rules:
 - Put high-risk steps such as steak, seafood, pasta, and emulsified sauces near serving time.
 - Include rest time for meat.
 - Include plating order.
+- Include a correction in the same row when a heat cue fails (for example, lower heat when oil smokes).
+- If the user has an induction stove, translate heat into relative levels if known. If not known, use low/medium/medium-high/high.
 
-### 5. Heat Control
+### 5. Mermaid Step Diagram
 
-Use a table:
-
-| Dish | Step | Heat | Visual / Sound Cue | Correction |
-|---|---|---|---|---|
-
-Common cue vocabulary:
-
-- low heat: small steady bubbles, no aggressive sizzling
-- medium heat: steady sizzle, moderate browning
-- medium-high heat: clear sizzle, fast browning without smoking
-- high heat: rapid sear, short duration, watch closely
-
-If the user has an induction stove, translate heat into relative levels if known. If not known, use low/medium/medium-high/high.
-
-### 6. Mermaid Step Diagram
-
-Include at least one Mermaid flowchart for the whole meal.
+Include at least one Mermaid flowchart for the whole meal. Put major heat changes in node labels when they materially affect the result. Do not create a second Mermaid heat-only diagram.
 
 Use this pattern:
 
@@ -122,7 +108,7 @@ flowchart TD
 
 For meals with parallel work, show parallel branches.
 
-### 7. Optional Mermaid Gantt
+### 6. Mermaid Gantt
 
 Use a Gantt chart when timing matters:
 
@@ -141,11 +127,11 @@ gantt
 
 Use realistic clock times if the user provides a target serving time. Otherwise use relative labels like T-60, T-45 in tables and a flowchart instead of a Gantt.
 
-### 8. Final Checklist
+### 7. Final Checklist
 
 End with a concise checklist:
 
-- ingredients bought
+- ingredients bought (use Markdown checkboxes)
 - prep completed
 - cooking order
 - plating
@@ -159,7 +145,7 @@ Minimum quality:
 
 - no missing quantities for core ingredients
 - no hidden steps such as "make sauce" without detail
-- clear heat level for each pan step
+- clear heat level and correction in each relevant execution row
 - clear cue for doneness
 - realistic timing
 - source citations visible

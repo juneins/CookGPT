@@ -12,7 +12,7 @@ metadata:
 Help the user manage a practical one-person kitchen:
 
 - Recommend source-backed recipes for **one person, one meal** by default, and scale to explicit serving overrides such as two-person meals.
-- Produce detailed cooking manuals with portions, standby prep, cooking sequence, heat control, tables, and Mermaid step diagrams.
+- Produce detailed cooking manuals with portions, standby prep, cooking sequence, heat and doneness cues embedded in execution visuals, tables, and Mermaid step diagrams.
 - Maintain a simple inventory of available ingredients.
 - Generate shopping lists using the configured local market context and current prices where possible.
 - Run a first-use orientation before giving operational recommendations.
@@ -145,7 +145,7 @@ Recommended output:
 库存更新建议：...
 ```
 
-For recommendations that may become an Obsidian manual, include enough structure to be trial-cooked without rewriting later: source, fit reason, inventory use, purchase list, portion table, prep table, final cooking table, heat control, Mermaid flowchart, optional Mermaid Gantt, and inventory update suggestion.
+For recommendations that may become an Obsidian manual, include enough structure to be trial-cooked without rewriting later: source, fit reason, inventory use, checklist-style purchase list, portion table, prep table, final cooking table with heat control, Mermaid flowchart, optional Mermaid Gantt, and inventory update suggestion. Do not duplicate heat guidance in a separate table.
 
 ## Manual Output Workflow
 
@@ -156,8 +156,8 @@ When the user asks for a manual, 操作手册, detailed steps, birthday dinner e
 3. Extract or summarize source steps into an operational manual.
 4. Scale portions to the requested serving count.
 5. Separate early prep from final cooking.
-6. Include heat control and doneness cues.
-7. Include Markdown tables for portions, standby prep, final cooking, and heat control.
+6. Embed heat control, doneness cues, and corrections in the final cooking plan and execution diagram.
+7. Include Markdown tables for portions, standby prep, and final cooking; do not create a standalone heat-control table.
 8. Include a Mermaid flowchart for the whole meal. Include a Mermaid Gantt when timing or multi-dish coordination matters.
 9. Include source links for every dish.
 10. If a source does not provide enough detail for heat or doneness, add practical cooking cues only when they are standard technique, and label them as adaptation notes rather than source claims.
@@ -172,10 +172,9 @@ Default manual sections:
 4. Portion and ingredients table.
 5. Standby prep table.
 6. Final cooking plan table.
-7. Heat control table.
-8. Mermaid flowchart.
-9. Mermaid Gantt for timing-sensitive meals.
-10. Final checklist and inventory update suggestion.
+7. Mermaid flowchart with heat transitions where relevant.
+8. Mermaid Gantt for timing-sensitive meals.
+9. Final checklist and inventory update suggestion.
 
 For trial recipes, label the output as a draft and do not write it to Obsidian unless explicitly asked.
 
