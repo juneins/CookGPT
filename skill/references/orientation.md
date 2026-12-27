@@ -1,84 +1,42 @@
-# Orientation Requirements
+# Orientation
 
-Run this before the first operational use of the skill.
+The user is usually hungry when this runs. Ask only what a safe first recommendation needs; collect the rest as it comes up.
 
-## Required Fields
+## Starting Questions
 
-Collect these fields before generating recipes or shopping lists:
-
-```json
-{
-  "location": {
-    "country_or_region": "",
-    "city": "",
-    "district_or_area": ""
-  },
-  "shopping_channels": [],
-  "budget": {
-    "default_per_meal": "",
-    "currency": ""
-  },
-  "dietary_constraints": {
-    "allergies": [],
-    "medical_or_religious_restrictions": [],
-    "ingredients_to_avoid": []
-  },
-  "taste_preferences": {
-    "liked_cuisines_or_flavors": [],
-    "disliked_cuisines_or_flavors": [],
-    "spice_level": ""
-  },
-  "cooking_setup": {
-    "available_equipment": [],
-    "staple_seasonings": []
-  },
-  "time_and_effort": {
-    "usual_max_minutes": "",
-    "complexity_preference": "",
-    "cleanup_tolerance": "low | medium | high"
-  },
-  "initial_inventory_policy": "provided | start_empty"
-}
-```
-
-## Optional Fields
-
-Ask only if useful or if the user volunteers information:
-
-```json
-{
-  "body_profile": {
-    "sex": "",
-    "age": "",
-    "height_cm": "",
-    "weight_kg": "",
-    "body_context": ""
-  },
-  "serving_overrides": [],
-  "nutrition_goals": [],
-  "meal_times": [],
-  "preferred_protein_sources": [],
-  "preferred_carb_sources": [],
-  "food_texture_preferences": [],
-  "notes": ""
-}
-```
-
-## First Message Template
-
-Ask for missing required information in one message:
+Ask these in one message, and wait for the answers:
 
 ```text
-第一次使用前我需要先补齐厨房档案。请按下面几项回答即可：
+第一次用，先问三件事，答完就能开始：
 
-1. 你在哪个城市/区域买菜？
-2. 常用买菜渠道是什么？比如菜市场、超市、生鲜电商、本地配送平台等。
-3. 一顿饭默认预算多少？币种是什么？
-4. 有过敏、忌口、宗教/医疗限制吗？
-5. 喜欢和不喜欢的口味/菜系是什么？能吃辣到什么程度？
-6. 你有哪些厨具？有哪些常备调料？
-7. 平时一顿饭希望控制在多少分钟内？步骤复杂度和洗锅洗碗接受度如何？
-8. 初始库存要现在录入，还是先从空库存开始？
+1. 有没有过敏、忌口，或者宗教 / 医疗上的饮食限制？没有就说"没有"。
+2. 有哪些厨具？（比如：一口炒锅、电饭锅、微波炉，没有烤箱）
+3. 家里现在有什么食材和调料？懒得列就说"从空库存开始"。
 ```
 
-Do not ask about expiry reminders, weekly planning, or leftovers by default.
+Skip a question the user has already answered. Do not guess an answer about allergies or restrictions: if it is missing, ask again.
+
+Then write `profile.json` and `inventory.json`, and set `orientation_completed` to `true`.
+
+## Defaults Until The User Says Otherwise
+
+Use these without asking, mention them in one line with the first recommendation, and leave the profile fields empty until the user confirms or changes them:
+
+| Topic | Default |
+|---|---|
+| Serving | 1 person, 1 meal |
+| Time | up to 30 minutes |
+| Complexity | low to medium |
+| Cleanup | low: one pan if possible |
+| Spice | mild, chili on the side |
+
+## Ask When It First Matters
+
+| Field | Ask when |
+|---|---|
+| `location`, `shopping_channels` | the first shopping list or price check |
+| `budget` | the user mentions cost, or purchases are more than a few items |
+| `taste_preferences` | two candidates differ mainly by flavor, or the user rejects one |
+| `optional.*` (body profile, nutrition goals, meal times and so on) | the user brings it up |
+
+Save an answer to the profile the first time it is given, so it is never asked twice. If the user wants to fill in everything at once, go through the fields of `profile.json` in one message.

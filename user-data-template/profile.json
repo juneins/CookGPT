@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "orientation_completed": false,
   "default_serving": {
     "people": 1,
     "meals": 1,

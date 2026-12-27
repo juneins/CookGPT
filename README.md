@@ -115,19 +115,30 @@ CookGPT 应该给他的不是一句 "做个番茄虾仁蛋饭吧"。
 
 重点不是菜名。重点是把 "我现在该怎么吃饭" 变成一套能执行的动作。
 
-## 初始化
+## 安装
 
-个人数据不放在 skill 目录里。先创建用户数据目录：
-
-```bash
-mkdir -p ~/.codex/user-data/solo-kitchen/
-```
-
-然后把模板复制过去：
+需要 Python 3.9 或更高版本。Windows 上把 `python3` 换成 `python`。
 
 ```bash
-cp user-data-template/* ~/.codex/user-data/solo-kitchen/
+git clone https://github.com/juneins/CookGPT.git
+cd CookGPT
+python3 install.py                  # Codex
+python3 install.py --agent claude   # Claude Code
+python3 install.py --agent both     # 两个都装
 ```
+
+安装脚本做两件事：
+
+- 把 skill 复制到 `~/.agents/skills/solo-kitchen`（Codex）或 `~/.claude/skills/solo-kitchen`（Claude Code）
+- 在 `~/.codex/user-data/solo-kitchen/` 创建个人数据文件，两个工具共用这一份
+
+更新时 `git pull` 后再跑一次就行。已有的档案、库存和信源不会被覆盖。
+
+装好后直接点名调用最稳：Codex 里输入 `$solo-kitchen`，Claude Code 里输入 `/solo-kitchen`。Codex CLI 从 0.176.0 起默认不把 skill 描述放进初始列表，只说"今晚吃什么"不一定会触发它。
+
+第一次使用只会问三件事：忌口和过敏、有哪些厨具、家里现在有什么。其他信息用到时再问。
+
+## 个人数据
 
 模板文件包括：
 
@@ -143,7 +154,7 @@ user-data-template/
 
 ### profile.json
 
-这是你的厨房档案。至少建议填这些：
+这是你的厨房档案。可以边用边让它帮你填，也可以自己先写好：
 
 - 你在哪个城市或区域买菜
 - 常用买菜渠道
@@ -198,9 +209,21 @@ user-data-template/
 }
 ```
 
+模板里预设的是作者自己常看的频道，并且默认排除了下厨房。按你的口味增删就行。
+
 ### obsidian_sources.json
 
-如果你有自己的 Obsidian 菜谱库，可以在这里配置 vault 和菜谱目录。
+如果你有自己的 Obsidian 菜谱库，可以在这里配置 vault 和菜谱目录。Windows 路径用正斜杠：
+
+```json
+{
+  "vault_path": "D:/Notes",
+  "primary_recipe_dir": "菜谱",
+  "recipe_dirs": ["菜谱"]
+}
+```
+
+同时写了食材和步骤的笔记才会被当成菜谱，`.trash` 这类隐藏目录会跳过。
 
 默认策略是只读。CookGPT 不应该自动写回你的 Obsidian，除非你明确说保存、同步或更新。
 
@@ -215,7 +238,7 @@ user-data-template/
 ## 可以这样问
 
 ```text
-用 solo-kitchen 根据我的库存推荐一顿一人食，给我买菜清单和操作流程图。
+$solo-kitchen 根据我的库存推荐一顿一人食，给我买菜清单和操作流程图。
 ```
 
 ```text
@@ -244,6 +267,7 @@ CookGPT 有几条硬规则：
 
 ```text
 .
+├── install.py
 ├── skill/
 │   ├── SKILL.md
 │   ├── agents/
@@ -256,9 +280,16 @@ CookGPT 有几条硬规则：
 │   ├── obsidian_sources.json
 │   ├── obsidian_recipes_index.json
 │   └── recipe_knowledge.jsonl
+├── tests/
 ├── LICENSE
 ├── README.md
 └── README.en.md
+```
+
+改了脚本之后跑一下测试：
+
+```bash
+python3 -m unittest discover -s tests
 ```
 
 ## License

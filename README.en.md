@@ -115,19 +115,30 @@ A useful response would:
 
 The dish name is not the main thing. The point is turning "what should I eat right now?" into a small set of actions.
 
-## Setup
+## Install
 
-User data lives outside the skill folder. Create the data directory first:
-
-```bash
-mkdir -p ~/.codex/user-data/solo-kitchen/
-```
-
-Then copy the templates:
+You need Python 3.9 or later. On Windows, use `python` instead of `python3`.
 
 ```bash
-cp user-data-template/* ~/.codex/user-data/solo-kitchen/
+git clone https://github.com/juneins/CookGPT.git
+cd CookGPT
+python3 install.py                  # Codex
+python3 install.py --agent claude   # Claude Code
+python3 install.py --agent both     # both
 ```
+
+The installer does two things:
+
+- copies the skill to `~/.agents/skills/solo-kitchen` (Codex) or `~/.claude/skills/solo-kitchen` (Claude Code)
+- creates your data files in `~/.codex/user-data/solo-kitchen/`, shared by both tools
+
+To update, run `git pull` and then the installer again. It never overwrites an existing profile, inventory, or source list.
+
+Calling the skill by name is the most reliable: `$solo-kitchen` in Codex, `/solo-kitchen` in Claude Code. Since version 0.176.0, Codex CLI leaves skill descriptions out of its initial list by default, so "what's for dinner?" alone may not trigger it.
+
+The first run asks three things: allergies and restrictions, your equipment, and what food you have. Anything else is asked when it matters.
+
+## Your data
 
 The templates are:
 
@@ -143,7 +154,7 @@ user-data-template/
 
 ### profile.json
 
-This is your kitchen profile. At minimum, fill in:
+This is your kitchen profile. CookGPT can fill it in as you go, or you can write it up front:
 
 - where you shop for groceries
 - your usual grocery channels
@@ -198,9 +209,21 @@ If you do not want a site used, add it to the exclude list:
 }
 ```
 
+The template ships with channels the author watches, and it excludes xiachufang.com by default. Change both to suit you.
+
 ### obsidian_sources.json
 
-If you keep recipes in Obsidian, configure your vault and recipe folders here.
+If you keep recipes in Obsidian, configure your vault and recipe folders here. Write Windows paths with forward slashes:
+
+```json
+{
+  "vault_path": "D:/Notes",
+  "primary_recipe_dir": "Recipes",
+  "recipe_dirs": ["Recipes"]
+}
+```
+
+A note counts as a recipe only if it has both ingredients and steps. Hidden folders such as `.trash` are skipped.
 
 The default policy is read-only. CookGPT should not write back to Obsidian unless you explicitly ask it to save, sync, or update notes.
 
@@ -215,7 +238,7 @@ Do not paste full recipe articles into it. Do not store recipes the model invent
 ## Things you can ask
 
 ```text
-Use solo-kitchen to recommend a one-person meal from my inventory. Include a shopping list and a flowchart.
+$solo-kitchen Recommend a one-person meal from my inventory. Include a shopping list and a flowchart.
 ```
 
 ```text
@@ -244,6 +267,7 @@ If there is not enough source material, it should ask whether to broaden the sou
 
 ```text
 .
+├── install.py
 ├── skill/
 │   ├── SKILL.md
 │   ├── agents/
@@ -256,9 +280,16 @@ If there is not enough source material, it should ask whether to broaden the sou
 │   ├── obsidian_sources.json
 │   ├── obsidian_recipes_index.json
 │   └── recipe_knowledge.jsonl
+├── tests/
 ├── LICENSE
 ├── README.md
 └── README.en.md
+```
+
+After changing a script, run the tests:
+
+```bash
+python3 -m unittest discover -s tests
 ```
 
 ## License
