@@ -7,7 +7,7 @@ Use this reference whenever the user asks for a cooking manual or detailed execu
 Every dish in the manual must include:
 
 - source name
-- source URL
+- source URL, or local note path
 - original serving count
 - retrieved ingredient list
 - retrieved method summary
@@ -20,19 +20,20 @@ Accept a source only if it provides enough information to recover:
 - ingredients
 - quantities or a clear serving basis
 - cooking sequence
-- critical heat/doneness cues, either from the source or standard technique adaptation
+- critical heat/doneness cues, either from the source or from standard technique, labeled as an adaptation note
 
 For YouTube subtitle-derived recipes, include a short uncertainty note if ingredients were inferred from narration rather than a written list.
 
 ## Required Sections
 
-Output in Chinese unless the user requests another language.
+Output in Chinese unless the user writes in another language.
 
 ### 1. Manual Summary
 
 Include:
 
 - meal scenario
+- why it fits today's inventory and goals
 - serving count
 - budget target
 - total active cooking time
@@ -50,6 +51,7 @@ Use a Markdown table with these columns:
 Rules:
 
 - Keep quantities concrete.
+- State the scaling ratio for each dish.
 - Mark estimates clearly.
 - Split pantry seasonings from items that must be bought.
 - If local price was checked, include source/date. If not checked, label as estimate.
