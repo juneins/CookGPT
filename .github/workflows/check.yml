@@ -1,0 +1,17 @@
+name: check
+on: { push: { branches: [windows-check] } }
+permissions: { contents: read }
+jobs:
+  test:
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, macos-latest], python: ["3.9", "3.13"], exclude: [{ os: macos-latest, python: "3.13" }] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: python -m unittest discover -s tests -v
+      - run: python -c "import sys; sys.path.insert(0,'skill/scripts'); import make_handbook as m; print(m.find_browser())"
+      - run: python skill/scripts/make_handbook.py examples/bak-kut-teh.json --format both --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.os }}-${{ matrix.python }}", path: out, retention-days: 1 }
