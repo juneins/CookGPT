@@ -1,15 +1,20 @@
 import contextlib
+import copy
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(REPO), str(REPO / "skill" / "scripts")]
 
+import handbook_art as art  # noqa: E402
 import install  # noqa: E402
+import make_handbook as handbook  # noqa: E402
 import sync_obsidian_recipes as sync  # noqa: E402
 
 RECIPE = """---
@@ -105,10 +110,93 @@ class InstallTest(TempCase):
             install.install(["codex", "claude"], self.root)
             inventory = self.root / ".codex/user-data/solo-kitchen/inventory.json"
             inventory.write_text("mine", encoding="utf-8")
+            retired = self.root / ".agents/skills/solo-kitchen/references/manual_output.md"
+            retired.write_text("old", encoding="utf-8")
             install.install(["codex"], self.root)
         self.assertEqual(inventory.read_text(encoding="utf-8"), "mine")
+        self.assertFalse(retired.exists())
         for folder in (".agents", ".claude"):
             self.assertTrue((self.root / folder / "skills/solo-kitchen/SKILL.md").exists())
+
+
+EXAMPLE = REPO / "examples" / "bak-kut-teh.json"
+
+
+class HandbookTest(TempCase):
+    def setUp(self):
+        super().setUp()
+        self.plan = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+
+    def test_example_is_complete(self):
+        self.assertEqual(handbook.check(self.plan), [])
+
+    def test_problems_are_reported(self):
+        def broken(change):
+            plan = copy.deepcopy(self.plan)
+            change(plan)
+            return " ".join(handbook.check(plan))
+
+        cases = {
+            "source": lambda p: p.pop("sources"),
+            "covers": lambda p: p.update(covers=["pizza"]),
+            "icon": lambda p: p["steps"][0].update(icon="dance"),
+            "too long": lambda p: p["steps"][0].update(do="切" * 90),
+            "time and look": lambda p: p["steps"][0].pop("look"),
+            "overlaps": lambda p: p["timeline"][0]["blocks"].append([60, 68, "上桌"]),
+            "does not fit": lambda p: p["timeline"][0]["blocks"].append([66, 67, "上桌"]),
+            "adds up to": lambda p: p.update(hands_on_minutes=10),
+            "above 0": lambda p: p.update(servings="两人"),
+            "pair": lambda p: p["ingredients"][0]["items"].append("盐"),
+        }
+        for message, change in cases.items():
+            self.assertIn(message, broken(change))
+        self.assertTrue(handbook.check([]))
+        self.assertTrue(handbook.check({}))
+
+    def test_text_is_escaped_and_amounts_stay_together(self):
+        self.plan["steps"][0]["title"] = "<b>&"
+        page = handbook.build_html(self.plan)
+        self.assertIn("&lt;b&gt;&amp;", page)
+        self.assertIn('<span class="nb">老抽 1 小勺</span>', page)
+
+    def test_every_drawing_is_valid_and_documented(self):
+        guide = (REPO / "skill/references/handbook.md").read_text(encoding="utf-8")
+        for name in art.ICONS:
+            ElementTree.fromstring(art.icon(name))
+            self.assertIn(f"`{name}`", guide)
+        for name in art.COVERS:
+            ElementTree.fromstring(art.cover([name, name, name]))
+            self.assertIn(f"`{name}`", guide)
+
+    @unittest.skipUnless(handbook.find_browser(), "no browser installed")
+    def test_draws_picture_and_pdf(self):
+        out = self.root / "输出 文件夹"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as log:
+            self.assertEqual(handbook.main([str(EXAMPLE), "--format", "both", "--out", str(out)]), 0, log.getvalue())
+        self.assertEqual(log.getvalue(), "")
+        picture = (out / "肉骨茶_操作图.jpg").read_bytes()
+        self.assertEqual(picture[:2], b"\xff\xd8")
+        width, height = jpeg_size(picture)
+        self.assertEqual(width, 1080)
+        self.assertGreater(height, 8000)
+        self.assertEqual((out / "肉骨茶_操作图.pdf").read_bytes()[:4], b"%PDF")
+
+    def test_missing_browser_is_explained(self):
+        old = os.environ.get("COOKGPT_BROWSER")
+        self.addCleanup(lambda: os.environ.pop("COOKGPT_BROWSER") if old is None else os.environ.update(COOKGPT_BROWSER=old))
+        os.environ["COOKGPT_BROWSER"] = "no-such-browser"
+        with contextlib.redirect_stderr(io.StringIO()) as log:
+            self.assertEqual(handbook.main([str(EXAMPLE), "--out", str(self.root)]), 1)
+        self.assertIn("COOKGPT_BROWSER", log.getvalue())
+
+
+def jpeg_size(data):
+    at = 2
+    while True:
+        marker, length = data[at + 1], int.from_bytes(data[at + 2:at + 4], "big")
+        if 0xC0 <= marker <= 0xC3:
+            return int.from_bytes(data[at + 7:at + 9], "big"), int.from_bytes(data[at + 5:at + 7], "big")
+        at += 2 + length
 
 
 class TemplateTest(unittest.TestCase):
