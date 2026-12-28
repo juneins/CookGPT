@@ -1,7 +1,7 @@
 interface:
   display_name: "CookGPT (Solo Kitchen)"
-  short_description: "信源一人食、库存和 Obsidian 操作手册"
-  default_prompt: "Use $solo-kitchen to recommend a source-backed one-person meal from my inventory and format it as an operational cooking plan."
+  short_description: "找靠谱菜谱，先对流程，再出一张操作长图"
+  default_prompt: "Use $solo-kitchen to pick a meal for tonight from my inventory. Show me the plan first, then draw the handbook."
 
 policy:
   allow_implicit_invocation: true

@@ -1,0 +1,50 @@
+* { box-sizing: border-box; margin: 0; padding: 0 }
+@page { size: 400px 820px; margin: 0 }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #EEF3EF }
+body { width: 400px; color: #14201B; background: #EEF3EF; font-size: 17px; line-height: 1.5; font-variant-numeric: tabular-nums;
+  font-family: "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Hiragino Sans GB", "WenQuanYi Micro Hei", sans-serif }
+.flow, .page { display: flex; flex-direction: column; gap: 14px; width: 400px; padding: 26px 24px 28px }
+.page { height: 820px; padding: 24px 24px 20px; overflow: hidden; break-after: page }
+.page:last-child { break-after: auto }
+.nb { white-space: nowrap }
+
+.cover { display: flex; flex-direction: column; gap: 14px }
+.page .cover { height: 776px; justify-content: space-between; padding-bottom: 14px }
+h1 { font-weight: 900; line-height: 1.1; color: #0E5B45; text-wrap: balance }
+.sub { font-size: 28px; font-weight: 700; line-height: 1.25; text-wrap: balance }
+.hero, .tl { width: 352px; display: block }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 3px solid #14201B; padding-top: 8px }
+.facts strong { font-size: 42px; line-height: 1.1; font-weight: 900; display: block }
+.facts span { font-size: 16px; color: #55635C }
+
+h2 { font-size: 34px; font-weight: 900; line-height: 1.2; margin-bottom: 8px }
+h3 { font-size: 19px; font-weight: 900; color: #0E5B45; line-height: 1.3 }
+ul { list-style: none; margin-top: 2px }
+li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #CBD5CF; padding: 4.5px 0; line-height: 1.35 }
+li em { width: 17px; height: 17px; border: 2px solid #14201B; border-radius: 4px; flex: none; background: #fff }
+li span { flex: 1 }
+li b { max-width: 60%; text-align: right }
+
+.step { background: #fff; border-radius: 14px; padding: 14px 16px }
+.top { display: flex; align-items: center; gap: 12px; min-height: 64px }
+.top i { line-height: 0; margin: -4px 0; flex: none }
+.top div { flex: 1 }
+.n { font-size: 46px; line-height: 1; font-weight: 900; color: #0E5B45; min-width: 28px }
+.dish { font-size: 14px; color: #55635C; line-height: 1.3 }
+.step h4 { font-size: 26px; font-weight: 900; line-height: 1.2 }
+.step p { margin-top: 4px }
+.keys { display: flex; gap: 8px; margin-top: 10px }
+.keys div, .look { flex: 1; background: #EEF3EF; border-radius: 8px; padding: 6px 10px; display: flex; gap: 8px; align-items: baseline }
+.keys div > span, .look > span { font-size: 14px; color: #55635C; flex: none }
+.keys strong { font-size: 18px; line-height: 1.35 }
+.keys .t { background: #D3321D; color: #fff }
+.keys .t > span { color: #fff }
+.look { margin-top: 8px }
+.look strong { font-size: 17px; line-height: 1.4 }
+.look.warn { background: #14201B; color: #fff }
+.look.warn > span { color: #FFC53D; font-weight: 900 }
+
+dl { display: grid; grid-template-columns: fit-content(42%) 1fr; gap: 5px 14px; margin-top: 6px; font-size: 16px; line-height: 1.4 }
+dt { font-weight: 900 }
+footer { font-size: 13px; color: #55635C; line-height: 1.45 }
+.page footer { margin-top: auto }

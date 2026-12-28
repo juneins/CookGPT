@@ -8,6 +8,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent
 SKILL_NAME = "solo-kitchen"
 SKILL_DIRS = {"codex": ".agents/skills", "claude": ".claude/skills"}
+RETIRED = ["references/manual_output.md"]  # shipped by earlier versions
 
 
 def install(agents, home):
@@ -17,6 +18,8 @@ def install(agents, home):
             REPO / "skill", target, dirs_exist_ok=True,
             ignore=shutil.ignore_patterns("__pycache__"),
         )
+        for name in RETIRED:
+            (target / name).unlink(missing_ok=True)
         print(f"skill  -> {target}")
 
     data = home / ".codex" / "user-data" / SKILL_NAME
